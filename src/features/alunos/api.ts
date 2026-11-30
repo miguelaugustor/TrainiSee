@@ -144,13 +144,30 @@ export async function listarAlunos(sessao: SessaoAlunos, pagina: number, signal?
   return { alunos: results, proxima: results.length === tamanhoPagina ? pagina + tamanhoPagina : undefined };
 }
 
-export function salvarAluno(sessao: SessaoAlunos, dados: DadosAluno, id?: string) {
+export function salvarAluno(
+  sessao: SessaoAlunos,
+  dados: DadosAluno,
+  id?: string,
+) {
   const nome = dados.nome.trim();
   const matricula = dados.matricula.trim().toUpperCase();
-  if (!nome || nome.length > 120) throw new ErroAlunos("Informe um nome com até 120 caracteres.");
-  if (!matricula || matricula.length > 40) throw new ErroAlunos("Informe uma matrícula com até 40 caracteres.");
-  return solicitar({
-    url: id ? "/classes/Aluno/" + encodeURIComponent(id) : "/classes/Aluno",
+
+  if (!nome || nome.length > 120) {
+    throw new ErroAlunos("Informe um nome com até 120 caracteres.");
+  }
+
+  if (!matricula || matricula.length > 40) {
+    throw new ErroAlunos("Informe uma matrícula com até 40 caracteres.");
+  }
+
+  return solicitar<{
+    objectId?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  }>({
+    url: id
+      ? "/classes/Aluno/" + encodeURIComponent(id)
+      : "/classes/Aluno",
     method: id ? "PUT" : "POST",
     data: { nome, matricula },
   }, sessao.token);

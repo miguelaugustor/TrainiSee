@@ -135,7 +135,7 @@ export function ListaProfessores({ sessao, aoVoltar, aoExpirar }: Props) {
           <Card key={professor.objectId} mode="outlined">
             <Card.Title title={professor.nome || "Professor sem nome"} subtitle={professor.email || undefined} />
             <Card.Actions style={styles.acoes}>
-              <Button disabled={alteracao.isPending} onPress={() => setVinculo(professor)}>Vincular conta</Button>
+              <Button disabled={alteracao.isPending} onPress={() => setVinculo(professor)}>Gerenciar acesso</Button>
               <Button textColor={colors.error} disabled={alteracao.isPending} onPress={() => {
                 alteracao.reset();
                 setArquivamento(professor);
