@@ -285,7 +285,7 @@ export function ListaEletivas({ sessao, podeEditar, aoExpirar, botaoSair }: Prop
             </Text>
           )}
         renderItem={({ item }) => (
-          <Card mode="outlined">
+          <Card mode="outlined" style={{ borderRadius: 12 }}>
             <Card.Title title={item.titulo || "Eletiva sem título"}
               subtitle={[item.area, item.professor?.nome, item.cargaHoraria && `${item.cargaHoraria} h`]
                 .filter(Boolean).join(" · ")} />

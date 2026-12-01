@@ -158,7 +158,7 @@ export function AcessoEscolar({ titulo, children }: { titulo: string; children: 
     return (
       <Page>
         <Text variant="titleLarge" accessibilityRole="header">Aguardando vínculo</Text>
-        <Text>Peça à escola para vincular seu e-mail de acesso ao cadastro de aluno ou professor.</Text>
+        <Text>Informe o e-mail utilizado no cadastro à administração escolar. Após o vínculo, toque em Verificar acesso.</Text>
         <Button mode="contained" disabled={consulta.isFetching || saindo} onPress={() => void consulta.refetch()}>
           Verificar acesso
         </Button>

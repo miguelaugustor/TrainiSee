@@ -33,17 +33,22 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerStyle: {
-          backgroundColor: theme.colors.primary,
+          backgroundColor: theme.colors.surface,
         },
-        headerTintColor: "#fff",
+        headerTintColor: theme.colors.onSurface,
+        headerTitleStyle: { fontWeight: "600", fontSize: 18 },
+        headerShadowVisible: false,
+        tabBarStyle: { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.outlineVariant },
+        tabBarInactiveTintColor: theme.colors.onSurfaceVariant,
+        tabBarLabelStyle: { fontSize: 11 },
         tabBarActiveTintColor: theme.colors.primary,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
-          tabBarIcon: icon("home"),
+          title: "Início",
+          tabBarIcon: icon("home-outline"),
         }}
       />
 
@@ -59,7 +64,7 @@ export default function TabsLayout() {
         name="alunos"
         options={{
           title: perfil === "administrador" ? "Alunos" : perfil === "professor" ? "Turmas" : perfil === "aluno" ? "Minhas aulas" : "Área escolar",
-          tabBarIcon: icon("account-group"),
+          tabBarIcon: icon("account-group-outline"),
         }}
       />
 
@@ -69,7 +74,7 @@ export default function TabsLayout() {
           title: "Professores",
           tabBarItemStyle: perfil === "administrador" ? undefined : { display: "none" },
           tabBarButton: perfil === "administrador" ? undefined : () => null,
-          tabBarIcon: icon("account-tie"),
+          tabBarIcon: icon("account-tie-outline"),
         }}
       />
 
@@ -77,7 +82,7 @@ export default function TabsLayout() {
         name="sobre"
         options={{
           title: "Sobre",
-          tabBarIcon: icon("information"),
+          tabBarIcon: icon("information-outline"),
         }}
       />
     </Tabs>

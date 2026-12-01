@@ -173,7 +173,7 @@ export function ListaProfessores({ sessao, aoVoltar, aoExpirar }: Props) {
         {lista.isPending ? <ActivityIndicator accessibilityLabel="Carregando professores" /> : null}
         {!lista.isError && lista.data && !professores.length ? <Text>Nenhum professor cadastrado.</Text> : null}
         {professores.map((professor) => (
-          <Card key={professor.objectId} mode="outlined">
+          <Card key={professor.objectId} mode="outlined" style={{ borderRadius: 12 }}>
             <Card.Title title={professor.nome || "Professor sem nome"} subtitle={professor.email || undefined} />
             <Card.Actions style={styles.acoes}>
               <Button disabled={alteracao.isPending} onPress={() => setVinculo(professor)}>Gerenciar acesso</Button>

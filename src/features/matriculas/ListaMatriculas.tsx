@@ -174,7 +174,7 @@ export function ListaMatriculas({ sessao, alunoId, aoVoltar, aoExpirar }: Props)
         {lista.isPending ? <ActivityIndicator accessibilityLabel="Carregando matrículas" /> : null}
         {lista.isSuccess && !matriculas.length ? <Text>Nenhuma matrícula para este aluno.</Text> : null}
         {matriculas.map((matricula) => (
-          <Card key={matricula.objectId} mode="outlined">
+          <Card key={matricula.objectId} mode="outlined" style={{ borderRadius: 12 }}>
             <Card.Title title={tituloEletiva(matricula.eletiva)}
               subtitle={matricula.situacao === "ativa" ? "Ativa" : matricula.situacao === "inativa" ? "Inativa" : "Situação indisponível"} />
             <Card.Actions>

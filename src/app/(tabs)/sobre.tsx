@@ -36,13 +36,13 @@ export default function Sobre() {
         ]}
       >
         <Avatar.Icon
-          size={64}
+          size={48}
           icon="school"
           style={{ backgroundColor: colors.primary }}
         />
 
         <Text
-          variant="headlineLarge"
+          variant="headlineMedium"
           style={{
             color: colors.onPrimaryContainer,
             fontWeight: "bold",
@@ -225,16 +225,16 @@ export default function Sobre() {
 
 const styles = StyleSheet.create({
   banner: {
-    padding: 24,
-    borderRadius: 24,
+    padding: 18,
+    borderRadius: 12,
     gap: 10,
     alignItems: "center",
   },
   section: {
-    gap: 12,
+    gap: 10,
   },
   content: {
-    gap: 12,
+    gap: 10,
   },
   chips: {
     flexDirection: "row",

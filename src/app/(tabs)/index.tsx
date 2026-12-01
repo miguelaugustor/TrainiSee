@@ -14,11 +14,11 @@ export default function Home() {
       router.push({ pathname: "/alunos", params: { secao, consulta, aluno: "", aula: "" } });
     return (
       <Page>
-        <View style={[styles.hero, { backgroundColor: colors.primaryContainer }]}>
-          <Text variant="headlineLarge" style={{ color: colors.onPrimaryContainer }}>
+        <View style={styles.hero}>
+          <Text variant="headlineMedium" style={{ color: colors.onSurface }}>
             {perfil.nome ? `Olá, ${perfil.nome.split(" ")[0]}!` : "Área do professor"}
           </Text>
-          <Text style={{ color: colors.onPrimaryContainer }}>Acompanhe suas turmas, aulas e frequências.</Text>
+          <Text style={{ color: colors.onSurface }}>Acompanhe suas turmas, aulas e frequências.</Text>
         </View>
         <Text variant="titleLarge">Área de ensino</Text>
         <View style={styles.grade}>
@@ -30,9 +30,9 @@ export default function Home() {
           ].map(item => (
             <Card key={item.titulo} mode="outlined" style={styles.atalho} onPress={item.acao}>
               <Card.Content style={styles.section}>
-                <CardIcon icon={item.icon} size={44} />
+                <CardIcon icon={item.icon} size={36} />
                 <Text variant="titleMedium">{item.titulo}</Text>
-                <Text variant="bodyMedium">{item.descricao}</Text>
+                <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>{item.descricao}</Text>
               </Card.Content>
             </Card>
           ))}
@@ -46,11 +46,11 @@ export default function Home() {
       router.push({ pathname: "/alunos", params: { secao, consulta, aluno: "", aula: "" } });
     return (
       <Page>
-        <View style={[styles.hero, { backgroundColor: colors.primaryContainer }]}>
-          <Text variant="headlineLarge" style={{ color: colors.onPrimaryContainer }}>
+        <View style={styles.hero}>
+          <Text variant="headlineMedium" style={{ color: colors.onSurface }}>
             {perfil.nome ? `Olá, ${perfil.nome.split(" ")[0]}!` : "Área do aluno"}
           </Text>
-          <Text style={{ color: colors.onPrimaryContainer }}>Acompanhe suas disciplinas, aulas e frequência escolar.</Text>
+          <Text style={{ color: colors.onSurface }}>Acompanhe suas disciplinas, aulas e frequência escolar.</Text>
         </View>
         <Text variant="titleLarge">Área de aprendizagem</Text>
         <View style={styles.grade}>
@@ -62,9 +62,9 @@ export default function Home() {
           ].map(item => (
             <Card key={item.titulo} mode="outlined" style={styles.atalho} onPress={item.acao}>
               <Card.Content style={styles.section}>
-                <CardIcon icon={item.icon} size={44} />
+                <CardIcon icon={item.icon} size={36} />
                 <Text variant="titleMedium">{item.titulo}</Text>
-                <Text variant="bodyMedium">{item.descricao}</Text>
+                <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>{item.descricao}</Text>
               </Card.Content>
             </Card>
           ))}
@@ -78,11 +78,11 @@ export default function Home() {
       router.push({ pathname: "/alunos", params: { secao, consulta, aluno: "", aula: "" } });
     return (
       <Page>
-        <View style={[styles.hero, { backgroundColor: colors.primaryContainer }]}>
-          <Text variant="headlineLarge" style={{ color: colors.onPrimaryContainer }}>
+        <View style={styles.hero}>
+          <Text variant="headlineMedium" style={{ color: colors.onSurface }}>
             {perfil.nome ? `Olá, ${perfil.nome.split(" ")[0]}!` : "Área administrativa"}
           </Text>
-          <Text style={{ color: colors.onPrimaryContainer }}>Gerencie os cadastros e acompanhe as atividades da escola.</Text>
+          <Text style={{ color: colors.onSurface }}>Gerencie os cadastros e acompanhe as atividades da escola.</Text>
         </View>
         <Text variant="titleLarge">Gestão escolar</Text>
         <View style={styles.grade}>
@@ -96,9 +96,9 @@ export default function Home() {
           ].map(item => (
             <Card key={item.titulo} mode="outlined" style={styles.atalho} onPress={item.acao}>
               <Card.Content style={styles.section}>
-                <CardIcon icon={item.icon} size={44} />
+                <CardIcon icon={item.icon} size={36} />
                 <Text variant="titleMedium">{item.titulo}</Text>
-                <Text variant="bodyMedium">{item.descricao}</Text>
+                <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>{item.descricao}</Text>
               </Card.Content>
             </Card>
           ))}
@@ -109,11 +109,11 @@ export default function Home() {
 
   return (
     <Page>
-      <View style={[styles.hero, { backgroundColor: colors.primaryContainer }]}>
-        <Text variant="headlineLarge" accessibilityRole="header" style={{ color: colors.onPrimaryContainer }}>
+      <View style={styles.hero}>
+        <Text variant="headlineMedium" accessibilityRole="header" style={{ color: colors.onSurface }}>
           {perfil?.nome ? `Olá, ${perfil.nome.split(" ")[0]}!` : "TrainiSee"}
         </Text>
-        <Text variant="bodyLarge" style={{ color: colors.onPrimaryContainer }}>
+        <Text variant="bodyLarge" style={{ color: colors.onSurface }}>
           Organize eletivas, acompanhe matrículas e registre a frequência dos alunos.
         </Text>
         <Button mode="contained" icon="book-open-variant" onPress={() => router.push("/eletivas")} style={styles.heroAction}>
@@ -149,9 +149,9 @@ function CardIcon({ icon, size }: { icon: string; size: number }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { padding: 24, borderRadius: 24, gap: 12 },
+  hero: { paddingVertical: 12, paddingHorizontal: 4, backgroundColor: "transparent", gap: 6 },
   heroAction: { alignSelf: "flex-start", marginTop: 4 },
-  section: { gap: 12 },
+  section: { gap: 8 },
   grade: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  atalho: { flexBasis: "46%", flexGrow: 1, minWidth: 130 },
+  atalho: { flexBasis: "46%", flexGrow: 1, minWidth: 130, borderRadius: 12 },
 });

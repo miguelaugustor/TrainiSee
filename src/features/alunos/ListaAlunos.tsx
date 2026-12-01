@@ -291,7 +291,7 @@ export function ListaAlunos({ sessao, aoSair, aoExpirar, aoAbrirMatriculas, atal
             </Text>
           )}
         renderItem={({ item }) => (
-          <Card mode="outlined">
+          <Card mode="outlined" style={{ borderRadius: 12 }}>
             <Card.Content>
               <Text variant="titleMedium">{item.nome || "Aluno sem nome"}</Text>
               <Text variant="bodyMedium">Matrícula {item.matricula || "indisponível"}</Text>

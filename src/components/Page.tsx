@@ -18,5 +18,5 @@ export function Page({ children }: PropsWithChildren) {
 }
 
 const styles = StyleSheet.create({
-  content: { alignSelf: "center", width: "100%", maxWidth: 720, padding: 20, gap: 24 },
+  content: { alignSelf: "center", width: "100%", maxWidth: 720, padding: 20, paddingBottom: 32, gap: 18 },
 });

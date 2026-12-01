@@ -81,7 +81,7 @@ export function ConsultaEscolar({ sessao, perfil, expirar, botaoSair, somente, i
         {lista.isSuccess && !registros.length ? <Text>Nenhum registro encontrado{busca ? " para esta busca" : ""}.</Text> : null}
         {registros.map((item) => {
           const botoes = acoes?.(item, tipo);
-          return <Card key={item.id} mode="outlined">
+          return <Card key={item.id} mode="outlined" style={{ borderRadius: 12 }}>
             <Card.Content>
               <Text variant="titleMedium">{item.titulo || "Registro sem título"}</Text>
               {item.detalhes ? <Text>{item.detalhes}</Text> : null}
