@@ -18,12 +18,13 @@ const categorias: { tipo: TipoConsulta; titulo: string }[] = [
 
 type Props = SessaoComPerfil & {
   somente?: TipoConsulta;
+  inicial?: TipoConsulta;
   antes?: ReactNode;
   acoes?: (registro: RegistroEscolar, tipo: TipoConsulta) => ReactNode;
 };
 
-export function ConsultaEscolar({ sessao, perfil, expirar, botaoSair, somente, antes, acoes }: Props) {
-  const [tipoEscolhido, setTipoEscolhido] = useState<TipoConsulta>(perfil.perfil === "professor" ? "matriculas" : perfil.perfil === "aluno" ? "aulas" : "eletivas");
+export function ConsultaEscolar({ sessao, perfil, expirar, botaoSair, somente, inicial, antes, acoes }: Props) {
+  const [tipoEscolhido, setTipoEscolhido] = useState<TipoConsulta>(inicial ?? (perfil.perfil === "professor" ? "matriculas" : perfil.perfil === "aluno" ? "aulas" : "eletivas"));
   const [texto, setTexto] = useState("");
   const [busca, setBusca] = useState("");
   const tipo = somente ?? tipoEscolhido;
