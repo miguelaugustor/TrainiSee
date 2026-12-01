@@ -70,6 +70,16 @@ export function SessaoEscolarProvider({ children }: { children: ReactNode }) {
   );
 }
 
+export function usePerfilAtual() {
+  const estado = useSessaoStore((s) => s.estado);
+  const sessao = estado.tipo === "autenticado" ? estado.sessao : undefined;
+  const consulta = useQuery({
+    queryKey: ["perfil-escolar", sessao?.usuarioId],
+    queryFn: sessao ? ({ signal }) => consultarPerfil(sessao, signal) : skipToken,
+  });
+  return sessao && consulta.isSuccess ? consulta.data : undefined;
+}
+
 export type SessaoComPerfil = {
   sessao: SessaoAlunos;
   perfil: PerfilEscolar;

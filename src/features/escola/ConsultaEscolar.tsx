@@ -23,7 +23,7 @@ type Props = SessaoComPerfil & {
 };
 
 export function ConsultaEscolar({ sessao, perfil, expirar, botaoSair, somente, antes, acoes }: Props) {
-  const [tipoEscolhido, setTipoEscolhido] = useState<TipoConsulta>("eletivas");
+  const [tipoEscolhido, setTipoEscolhido] = useState<TipoConsulta>(perfil.perfil === "professor" ? "matriculas" : perfil.perfil === "aluno" ? "aulas" : "eletivas");
   const [texto, setTexto] = useState("");
   const [busca, setBusca] = useState("");
   const tipo = somente ?? tipoEscolhido;
@@ -56,7 +56,7 @@ export function ConsultaEscolar({ sessao, perfil, expirar, botaoSair, somente, a
       <View style={styles.grupo}>
         <Text variant="titleLarge" accessibilityRole="header">{perfil.nome || nomesDosPerfis[perfil.perfil]}</Text>
         {perfil.nome ? <Text>{nomesDosPerfis[perfil.perfil]}</Text> : null}
-        {botaoSair}
+        <View style={{ alignSelf: "flex-start" }}>{botaoSair}</View>
         {antes}
         {!somente ? (
           <View style={styles.opcoes}>
@@ -77,7 +77,7 @@ export function ConsultaEscolar({ sessao, perfil, expirar, botaoSair, somente, a
           maxLength={100}
         />
         {lista.isPending ? <ActivityIndicator accessibilityLabel="Carregando registros" /> : null}
-        {lista.isSuccess && !registros.length ? <Text>Nenhum registro encontrado.</Text> : null}
+        {lista.isSuccess && !registros.length ? <Text>Nenhum registro encontrado{busca ? " para esta busca" : ""}.</Text> : null}
         {registros.map((item) => {
           const botoes = acoes?.(item, tipo);
           return <Card key={item.id} mode="outlined">

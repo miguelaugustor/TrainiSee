@@ -17,6 +17,7 @@ type Props = {
   tipo: "aluno" | "professor";
   registroId: string;
   nome?: string;
+  emailInicial?: string;
   aoFechar: () => void;
   aoExpirar: () => Promise<void>;
 };
@@ -37,11 +38,12 @@ export function VinculoConta({
   tipo,
   registroId,
   nome,
+  emailInicial,
   aoFechar,
   aoExpirar,
 }: Props) {
   const { colors } = useTheme();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(emailInicial ?? "");
   const [confirmaRemocao, setConfirmaRemocao] = useState(false);
   const bloqueio = useRef(false);
 

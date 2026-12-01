@@ -42,7 +42,7 @@ function ConteudoEscolar(acesso: SessaoComPerfil) {
   if (!administrador || secao === "consulta") {
     return (
       <>
-        <Tabs.Screen options={{ headerTitle: "Área escolar" }} />
+        <Tabs.Screen options={{ headerTitle: administrador ? "Área escolar" : equipe ? "Área do professor" : "Área do aluno" }} />
         <ConsultaEscolar
           {...acesso}
           antes={equipe ? <>

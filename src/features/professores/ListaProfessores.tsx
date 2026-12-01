@@ -2,15 +2,16 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import {
-  ActivityIndicator, Button, Card, Dialog, HelperText, Portal, Snackbar, Text, TextInput, useTheme,
+  ActivityIndicator, Button, Card, Dialog, HelperText, Portal, Snackbar, Switch, Text, TextInput, useTheme,
 } from "react-native-paper";
 import { Page } from "../../components/Page";
 import { acessoNegado, sessaoExpirada, type SessaoAlunos } from "../alunos/api";
+import { executarFuncaoEscolar } from "../escola/api";
 import { VinculoConta } from "../escola/VinculoConta";
 import { arquivarProfessor, listarProfessores, salvarProfessor, type DadosProfessor, type Professor } from "./api";
 
-type Props = { sessao: SessaoAlunos; aoVoltar: () => void; aoExpirar: () => Promise<void> };
-type Edicao = DadosProfessor & { id?: string };
+type Props = { sessao: SessaoAlunos; aoVoltar?: () => void; aoExpirar: () => Promise<void> };
+type Edicao = DadosProfessor & { id?: string; criarAcesso?: boolean };
 type Alteracao = { tipo: "salvar"; edicao: Edicao } | { tipo: "arquivar"; professor: Professor };
 
 export function ListaProfessores({ sessao, aoVoltar, aoExpirar }: Props) {
@@ -29,17 +30,47 @@ export function ListaProfessores({ sessao, aoVoltar, aoExpirar }: Props) {
     getNextPageParam: (pagina) => pagina.proxima,
   });
   const alteracao = useMutation({
-    mutationFn: (acao: Alteracao) => acao.tipo === "salvar"
-      ? salvarProfessor(sessao, acao.edicao, acao.edicao.id)
-      : arquivarProfessor(sessao, acao.professor.objectId),
-    async onSuccess(_resultado, acao) {
+    mutationFn: async (acao: Alteracao) => {
+      if (acao.tipo === "arquivar") {
+        await arquivarProfessor(sessao, acao.professor.objectId);
+        return { mensagem: "Professor arquivado.", sessaoVencida: false };
+      }
+      const { edicao } = acao;
+      const email = edicao.email.trim().toLowerCase();
+      if (!edicao.id && edicao.criarAcesso && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160)) {
+        throw new Error("Informe um e-mail válido.");
+      }
+      const resposta = await salvarProfessor(sessao, edicao, edicao.id);
+      let mensagem = edicao.id ? "Professor atualizado." : "Professor cadastrado.";
+      let sessaoVencida = false;
+      if (!edicao.id && edicao.criarAcesso) {
+        if (!resposta.objectId) {
+          mensagem = "Professor cadastrado. Crie o acesso em Gerenciar acesso.";
+        } else {
+          try {
+            const resultado = await executarFuncaoEscolar<{ ok: boolean; email: string; conviteEnviado: boolean }>(
+              sessao, "criarContaEscolar", { tipo: "professor", registroId: resposta.objectId, email },
+            );
+            mensagem = resultado.conviteEnviado
+              ? "Professor cadastrado, acesso criado e envio do convite solicitado."
+              : "Professor cadastrado e acesso criado, mas o convite não foi solicitado.";
+          } catch (erro) {
+            sessaoVencida = sessaoExpirada(erro);
+            mensagem = "Professor cadastrado. Falha no acesso: " + (erro instanceof Error ? erro.message : "Erro desconhecido.");
+          }
+        }
+      }
+      return { mensagem, sessaoVencida };
+    },
+    async onSuccess(resultado) {
       await Promise.all([
         cache.invalidateQueries({ queryKey: chave }),
         cache.invalidateQueries({ queryKey: ["eletivas", sessao.usuarioId] }),
       ]);
       setEdicao(null);
       setArquivamento(null);
-      setAviso(acao.tipo === "arquivar" ? "Professor arquivado." : "Professor salvo.");
+      setAviso(resultado.mensagem);
+      if (resultado.sessaoVencida) await aoExpirar();
     },
     onSettled() {
       bloqueio.current = false;
@@ -68,7 +99,7 @@ export function ListaProfessores({ sessao, aoVoltar, aoExpirar }: Props) {
     return (
       <Page>
         <Text>A direção precisa autorizar esta conta no perfil EquipeEscolar.</Text>
-        <Button mode="outlined" onPress={aoVoltar}>Voltar para Alunos</Button>
+        {aoVoltar ? <Button mode="outlined" onPress={aoVoltar}>Voltar para Alunos</Button> : null}
         <Button onPress={() => {
           alteracao.reset();
           setEdicao(null);
@@ -93,7 +124,7 @@ export function ListaProfessores({ sessao, aoVoltar, aoExpirar }: Props) {
             onChangeText={(nome) => setEdicao({ ...edicao, nome })}
           />
           <TextInput
-            label="E-mail (opcional)"
+            label={edicao.criarAcesso ? "E-mail de acesso" : "E-mail (opcional)"}
             mode="outlined"
             value={edicao.email}
             maxLength={160}
@@ -104,14 +135,24 @@ export function ListaProfessores({ sessao, aoVoltar, aoExpirar }: Props) {
             disabled={alteracao.isPending}
             onChangeText={(email) => setEdicao({ ...edicao, email })}
           />
+          {!edicao.id ? (
+            <>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <Text>Criar conta de acesso</Text>
+                <Switch value={Boolean(edicao.criarAcesso)} disabled={alteracao.isPending}
+                  onValueChange={(criarAcesso) => setEdicao({ ...edicao, criarAcesso })} />
+              </View>
+              {edicao.criarAcesso ? <Text variant="bodySmall">O sistema solicitará o envio de um convite para definição da senha.</Text> : null}
+            </>
+          ) : null}
           {alteracao.error ? <HelperText type="error" accessibilityLiveRegion="polite">{alteracao.error.message}</HelperText> : null}
           <Button
             mode="contained"
             loading={alteracao.isPending}
-            disabled={!edicao.nome.trim() || alteracao.isPending}
+            disabled={!edicao.nome.trim() || (edicao.criarAcesso && !edicao.email.trim()) || alteracao.isPending}
             onPress={() => executar({ tipo: "salvar", edicao })}
           >
-            Salvar
+            {edicao.id ? "Salvar alterações" : edicao.criarAcesso ? "Cadastrar e convidar" : "Cadastrar professor"}
           </Button>
           <Button disabled={alteracao.isPending} onPress={() => setEdicao(null)}>Cancelar</Button>
         </View>
@@ -125,7 +166,7 @@ export function ListaProfessores({ sessao, aoVoltar, aoExpirar }: Props) {
   return (
     <Page>
       <View style={styles.grupo}>
-        <Button icon="arrow-left" onPress={aoVoltar} disabled={alteracao.isPending} style={styles.voltar}>Voltar para Alunos</Button>
+        {aoVoltar ? <Button icon="arrow-left" onPress={aoVoltar} disabled={alteracao.isPending} style={styles.voltar}>Voltar para Alunos</Button> : null}
         <Button mode="contained" icon="plus" disabled={!lista.data || alteracao.isPending} onPress={() => editar()}>
           Adicionar professor
         </Button>
@@ -156,7 +197,7 @@ export function ListaProfessores({ sessao, aoVoltar, aoExpirar }: Props) {
         ) : null}
       </View>
       {vinculo ? (
-        <VinculoConta sessao={sessao} tipo="professor" registroId={vinculo.objectId} nome={vinculo.nome}
+        <VinculoConta sessao={sessao} tipo="professor" registroId={vinculo.objectId} nome={vinculo.nome} emailInicial={vinculo.email}
           aoFechar={() => setVinculo(null)} aoExpirar={aoExpirar} />
       ) : null}
       <Portal>
@@ -173,7 +214,7 @@ export function ListaProfessores({ sessao, aoVoltar, aoExpirar }: Props) {
               onPress={() => arquivamento && executar({ tipo: "arquivar", professor: arquivamento })}>Arquivar</Button>
           </Dialog.Actions>
         </Dialog>
-        <Snackbar visible={Boolean(aviso)} onDismiss={() => setAviso("")}>{aviso}</Snackbar>
+        <Snackbar visible={Boolean(aviso)} duration={10000} onDismiss={() => setAviso("")}>{aviso}</Snackbar>
       </Portal>
     </Page>
   );
