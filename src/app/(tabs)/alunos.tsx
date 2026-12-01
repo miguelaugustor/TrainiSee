@@ -18,7 +18,7 @@ export default function Alunos() {
 
 function ConteudoEscolar(acesso: SessaoComPerfil) {
   const router = useRouter();
-  const { secao, aluno, aula } = useLocalSearchParams<{ secao?: string; aluno?: string; aula?: string }>();
+  const { secao, aluno, aula, consulta } = useLocalSearchParams<{ secao?: string; aluno?: string; aula?: string; consulta?: string }>();
   const administrador = acesso.perfil.perfil === "administrador";
   const equipe = administrador || acesso.perfil.perfil === "professor";
   const alunoId = secao === "matriculas" && typeof aluno === "string" ? aluno : undefined;
@@ -42,9 +42,11 @@ function ConteudoEscolar(acesso: SessaoComPerfil) {
   if (!administrador || secao === "consulta") {
     return (
       <>
-        <Tabs.Screen options={{ headerTitle: "Área escolar" }} />
+        <Tabs.Screen options={{ headerTitle: administrador ? "Área escolar" : equipe ? "Área do professor" : "Área do aluno" }} />
         <ConsultaEscolar
           {...acesso}
+          key={consulta || "padrao"}
+          inicial={consulta === "eletivas" || consulta === "matriculas" || consulta === "aulas" || consulta === "frequencias" ? consulta : undefined}
           antes={equipe ? <>
             {administrador ? <Button onPress={voltarParaAlunos}>Voltar para Alunos</Button> : null}
             <Button mode="outlined" icon="calendar-check" onPress={abrirAulas}>Aulas e frequência</Button>

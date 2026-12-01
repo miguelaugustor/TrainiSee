@@ -1,6 +1,7 @@
+
 # TrainiSee
 
-Aplicativo mobile de gestão escolar desenvolvido para centralizar informações acadêmicas e administrativas, oferecendo uma experiência personalizada para administradores, professores e alunos.
+Plataforma mobile de gestão escolar desenvolvida com React Native e Expo, voltada para o gerenciamento de eletivas, alunos, professores, matrículas, aulas e frequências.
 
 ## Integrantes
 
@@ -9,51 +10,72 @@ Aplicativo mobile de gestão escolar desenvolvido para centralizar informações
 | Miguel Augusto | 00000855209 |
 | João Emanuel | 00000855705 |
 
-## Acesse o aplicativo
-
-O TrainiSee está publicado através do EAS Update, com suporte para Android e iOS.
-
-**[Acessar TrainiSee pelo Expo](https://expo.dev/preview/update?message=TrainiSee+-+Entrega+final&updateRuntimeVersion=exposdk%3A58.0.0&createdAt=2026-12-01T23%3A34%3A41.451Z&slug=exp&projectId=3081df6a-a124-4e93-9800-36d0dae3f06a&group=dbe54218-efa6-45ef-9fe3-c2f40dcd7da3)**
-
-Escaneie o QR Code abaixo utilizando um dispositivo com o Expo Go instalado.
-
-![QR Code do TrainiSee](./eas-update.svg)
-
 ## Sobre o projeto
 
-O TrainiSee busca simplificar a gestão escolar por meio da centralização de cadastros, eletivas, matrículas, aulas e frequência, disponibilizando funcionalidades específicas de acordo com o perfil de cada usuário.
+O TrainiSee tem como objetivo facilitar a gestão das atividades escolares, centralizando informações acadêmicas em uma única plataforma.
+
+O aplicativo possui três perfis de acesso, com interfaces e funcionalidades específicas para administradores, professores e alunos.
 
 ## Funcionalidades
 
-- Autenticação, cadastro e encerramento de sessão.
-- Dashboards personalizados por perfil.
-- Gerenciamento de alunos e professores.
+### Administrador
+
+- Dashboard administrativo.
+- Gerenciamento de alunos.
+- Gerenciamento de professores.
 - Gerenciamento de eletivas.
-- Controle de matrículas.
-- Gerenciamento de aulas e frequência.
+- Gerenciamento de matrículas.
+- Gerenciamento de aulas e frequências.
 - Criação e vinculação de contas escolares.
 - Envio de convites por e-mail.
-- Controle de permissões.
-- Tela Sobre e páginas individuais dos integrantes.
+- Consulta de registros escolares.
+
+### Professor
+
+- Dashboard personalizado.
+- Consulta de eletivas vinculadas.
+- Consulta de turmas e matrículas.
+- Gerenciamento de aulas autorizadas.
+- Registro e acompanhamento de frequência.
+
+### Aluno
+
+- Dashboard personalizado.
+- Consulta de eletivas.
+- Consulta de matrículas.
+- Consulta de aulas.
+- Acompanhamento da frequência escolar.
+- Acesso ao conteúdo e aos vídeos das eletivas.
+
+### Funcionalidades gerais
+
+- Login, logout e cadastro de usuários.
+- Definição de senha por e-mail.
+- Navegação personalizada por perfil.
+- Gerenciamento de estado global.
+- Tela Sobre.
+- Telas individuais dos integrantes da equipe.
 
 ## Tecnologias utilizadas
 
 | Tecnologia | Finalidade |
 |---|---|
 | React Native | Desenvolvimento mobile |
-| Expo | Desenvolvimento e distribuição |
-| Expo Router | Navegação |
-| TypeScript | Tipagem |
-| React Native Paper | Componentes e interface |
+| Expo | Ambiente de desenvolvimento |
+| Expo Router | Navegação entre telas |
+| TypeScript | Tipagem estática |
 | Zustand | Gerenciamento de estado global |
-| Axios | Comunicação com a API REST |
-| TanStack Query | Gerenciamento de dados e requisições |
-| Back4App | Back-end e persistência de dados |
-| Parse Cloud Code | Regras de negócio |
-| Expo SecureStore | Armazenamento seguro da sessão |
-| EAS Update | Publicação OTA |
+| Axios | Requisições HTTP |
+| TanStack Query | Consultas, cache e mutations |
+| React Native Paper | Componentes e estilização |
+| Back4App | Backend e banco de dados |
+| Parse Cloud Code | Regras de negócio e autorização |
+| Expo SecureStore | Armazenamento seguro da sessão em dispositivos móveis |
+| Git e GitHub | Versionamento de código |
 
-## Entidades
+## Entidades do sistema
+
+O projeto possui seis entidades escolares principais:
 
 - Aluno
 - Professor
@@ -62,124 +84,143 @@ O TrainiSee busca simplificar a gestão escolar por meio da centralização de c
 - Aula
 - Frequência
 
-### Relacionamentos
+Além dessas entidades, o sistema utiliza a classe de usuários do Parse para autenticação e controle de acesso.
 
-- Aula e Eletiva.
-- Matrícula e Aluno.
-- Matrícula e Eletiva.
-- Frequência e Aluno.
-- Frequência e Aula.
+As operações de remoção de alunos, professores, eletivas e aulas utilizam arquivamento lógico (soft delete), preservando os registros escolares.
 
-## Requisitos implementados
+## Relacionamentos
 
-- [x] Navegação com Expo Router.
-- [x] Gerenciamento de estado global.
-- [x] Telas Home e Sobre.
-- [x] Tela individual para cada integrante.
-- [x] Componentes interativos.
-- [x] UI Kit compatível com React Native.
-- [x] Integração com API REST utilizando Axios.
-- [x] Gerenciamento de requisições com TanStack Query.
-- [x] CRUD de pelo menos quatro entidades.
-- [x] Implementação de pelo menos dois relacionamentos.
-- [x] Login, logout e cadastro.
-- [x] Testes dos CRUDs.
-- [x] Publicação OTA.
-- [x] QR Code validado no Expo Go.
+- Professor e Eletiva.
+- Eletiva e Aula.
+- Aluno e Matrícula.
+- Eletiva e Matrícula.
+- Aluno e Frequência.
+- Aula e Frequência.
+- Aluno e Usuário.
+- Professor e Usuário.
 
-## Adaptação técnica
+## Requisitos acadêmicos
 
-O servidor Express previsto na proposta original foi substituído pelo Back4App, considerando que ambos os integrantes já cursaram a disciplina de AOS.
+| Requisito | Situação |
+|---|---|
+| Expo Router | Implementado |
+| Gerenciamento de estado global | Implementado |
+| Tela Home | Implementado |
+| Tela Sobre | Implementado |
+| Tela individual por integrante | Implementado |
+| Componentes interativos | Implementado |
+| Axios e TanStack Query | Implementado |
+| CRUD de quatro entidades | Implementado no código |
+| Dois relacionamentos entre entidades | Implementado |
+| Login, logout e sign up | Implementado |
+| UI Kit compatível com Expo | Implementado |
+| Backend Express da disciplina AOS | Substituído pelo Back4App |
 
-A comunicação com o back-end é realizada através de API REST, utilizando Parse Server e Cloud Code para persistência de dados e implementação das regras de negócio.
+A equipe optou pela utilização do Back4App como solução de backend, considerando que os integrantes já concluíram a disciplina de AOS.
 
-## Contribuições individuais
+## Como executar o projeto
+
+### 1. Clone o repositório
+
+Clone o repositório e acesse a pasta do projeto pelo terminal.
+
+### 2. Instale as dependências
+
+```bash
+npm install
+```
+
+### 3. Configure as variáveis de ambiente
+
+Crie um arquivo `.env` na raiz do projeto:
+
+```env
+EXPO_PUBLIC_BACK4APP_APP_ID=seu-application-id
+EXPO_PUBLIC_BACK4APP_CLIENT_KEY=sua-client-key
+```
+
+Utilize as credenciais de cliente fornecidas pelo Back4App.
+
+Nunca inclua a Master Key no frontend ou no repositório.
+
+### 4. Inicie o aplicativo
+
+```bash
+npx expo start --clear
+```
+
+Escaneie o QR Code utilizando o Expo Go.
+
+Para executar no navegador:
+
+```bash
+npm run web
+```
+
+### 5. Verifique a tipagem
+
+```bash
+npx tsc --noEmit
+```
+
+## Estrutura do projeto
+
+```text
+trainisee/
+├── src/
+│   ├── app/
+│   │   ├── (tabs)/
+│   │   └── equipe/
+│   ├── components/
+│   ├── features/
+│   │   ├── alunos/
+│   │   ├── professores/
+│   │   ├── eletivas/
+│   │   ├── matriculas/
+│   │   ├── aulas/
+│   │   ├── escola/
+│   │   └── equipe/
+│   └── theme.ts
+├── back4app/
+│   ├── cloud/
+│   └── schema.cjs
+├── app.json
+├── package.json
+└── README.md
+```
+
+## Divisão do trabalho
 
 ### Miguel Augusto
 
-- Configuração inicial do projeto com Expo Router, React Native Paper e Zustand.
-- Desenvolvimento do CRUD de eletivas.
-- Integração das eletivas com o Back4App.
-- Gerenciamento de estado global e sessão.
-- Gerenciamento de acessos de alunos e professores.
-- Criação e vinculação de contas escolares.
-- Implementação do envio de convites.
-- Desenvolvimento dos dashboards personalizados.
-- Personalização da navegação por perfil.
-- Desenvolvimento da tela de login dedicada.
-- Estilização e reformulação visual do aplicativo.
-- Atualização das telas Sobre, equipe e documentação.
+- Desenvolvimento e aprimoramento do CRUD de eletivas.
+- Implementação dos campos de conteúdo, carga horária e vídeo.
+- Estilização das interfaces.
+- Gerenciamento de estado global e integração com API.
+- Gerenciamento de acessos escolares.
+- Implementação da criação automática de contas e convites.
+- Desenvolvimento da área de professores.
+- Navegação personalizada por perfil.
+- Dashboards de administrador, professor e aluno.
+- Testes funcionais e documentação.
 
 ### João Emanuel
 
-- Configuração e integração inicial do Back4App.
-- Desenvolvimento do CRUD de alunos.
-- Desenvolvimento do cadastro de professores.
-- Implementação do gerenciamento de matrículas.
-- Implementação das funcionalidades de aulas e frequência.
-- Configuração dos perfis e permissões de acesso.
-- Correções nos cadastros e autenticação.
-- Ajustes no fluxo de eletivas.
-- Preparação do aplicativo para publicação no Expo Go.
+- Desenvolvimento inicial das telas Home, Sobre e Equipe.
+- Desenvolvimento do cadastro de alunos.
+- Configuração do backend no Back4App.
+- Implementação das entidades e relacionamentos.
+- Configuração das permissões de acesso.
+- Integração entre frontend e backend.
+- Configuração do serviço de envio de e-mails.
+- Publicação do Cloud Code.
 
-## Executando localmente
+## Links da entrega
 
-### Pré-requisitos
-
-- Node.js
-- npm
-- Git
-- Expo Go
-
-### Instalação
-
-Clone o repositório:
-
-`git clone https://github.com/miguelaugustor/TrainiSee.git`
-
-Acesse a pasta do projeto:
-
-`cd TrainiSee`
-
-Instale as dependências:
-
-`npm install`
-
-Crie um arquivo `.env` na raiz do projeto, utilizando o `.env.example` como referência.
-
-Configure as variáveis:
-
-`EXPO_PUBLIC_BACK4APP_APP_ID`
-
-`EXPO_PUBLIC_BACK4APP_CLIENT_KEY`
-
-Inicie o aplicativo:
-
-`npx expo start`
-
-Escaneie o QR Code exibido no terminal utilizando o Expo Go.
-
-## Melhorias futuras
-
-- Notificações inteligentes.
-- Ampliação dos relatórios e indicadores acadêmicos.
-- Comunicação integrada entre alunos, professores e administração escolar.
-
-## Vídeo demonstrativo
-
-[Inserir link do vídeo no YouTube]
-
-## Publicação
-
-- Organização Expo: joao-emanuels-team
-- Projeto: TrainiSee
-- Branch de publicação: production
-- Versão: 1.0.0
-- Plataformas: Android e iOS
-- Distribuição: EAS Update
-
-[Publicação oficial no Expo](https://expo.dev/accounts/joao-emanuels-team/projects/trainisee/updates/dbe54218-efa6-45ef-9fe3-c2f40dcd7da3)
+- Aplicativo publicado no Expo: pendente.
+- Vídeo de demonstração no YouTube: pendente.
+- Apresentação em PDF: pendente.
 
 ---
 
-Projeto acadêmico desenvolvido por Miguel Augusto e João Emanuel.
+TrainiSee © 2026 — Projeto acadêmico de desenvolvimento mobile.

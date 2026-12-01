@@ -1,12 +1,14 @@
 import { useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { Button, HelperText, Text, TextInput } from "react-native-paper";
-import { Page } from "../../components/Page";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Avatar, Button, HelperText, Text, TextInput, useTheme } from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { autenticar, ErroAlunos, type SessaoAlunos } from "./api";
 
 type Props = { aoEntrar: (sessao: SessaoAlunos) => void; aviso?: string; titulo?: string };
 
-export function AcessoAlunos({ aoEntrar, aviso, titulo = "Acessar Alunos" }: Props) {
+export function AcessoAlunos({ aoEntrar, aviso, titulo = "Bem-vindo!" }: Props) {
+  const { colors } = useTheme();
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [cadastro, setCadastro] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -58,13 +60,19 @@ export function AcessoAlunos({ aoEntrar, aviso, titulo = "Acessar Alunos" }: Pro
   }
 
   return (
-    <Page>
-      <View style={styles.form}>
-        <Text accessibilityRole="header" variant="headlineSmall">
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <View style={styles.brand}>
+          <Avatar.Icon size={52} icon="school" style={{ backgroundColor: colors.primary }} />
+          <Text variant="headlineLarge" style={{ fontWeight: "700" }}>Traini<Text style={{ color: colors.primary }}>See</Text></Text>
+          <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant, textAlign: "center" }}>Conectando pessoas à educação.</Text>
+        </View>
+      <View style={[styles.form, { backgroundColor: colors.background }]}>
+        <Text accessibilityRole="header" variant="headlineSmall" style={{ fontWeight: "600" }}>
           {cadastro ? "Criar conta" : titulo}
         </Text>
         {aviso ? <Text accessibilityLiveRegion="polite">{aviso}</Text> : null}
-        {cadastro ? <Text>Você pode usar um endereço fictício, como aluno@escola.test.</Text> : null}
+        <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>{cadastro ? "Após o cadastro, informe seu e-mail à administração escolar para liberar seu acesso." : "Acesse sua conta para continuar."}</Text>
         <TextInput
           label="E-mail de acesso"
           mode="outlined"
@@ -81,7 +89,8 @@ export function AcessoAlunos({ aoEntrar, aviso, titulo = "Acessar Alunos" }: Pro
           mode="outlined"
           value={senha}
           onChangeText={setSenha}
-          secureTextEntry
+          secureTextEntry={!mostrarSenha}
+          right={<TextInput.Icon icon={mostrarSenha ? "eye-off" : "eye"} onPress={() => setMostrarSenha(v => !v)} accessibilityLabel={mostrarSenha ? "Ocultar senha" : "Mostrar senha"} />}
           autoComplete={cadastro ? "new-password" : "current-password"}
           disabled={enviando}
         />
@@ -97,17 +106,21 @@ export function AcessoAlunos({ aoEntrar, aviso, titulo = "Acessar Alunos" }: Pro
           />
         ) : null}
         {erro ? <HelperText type="error" accessibilityLiveRegion="polite">{erro}</HelperText> : null}
-        <Button mode="contained" onPress={() => void enviar()} loading={enviando} disabled={enviando}>
+        <Button mode="contained" contentStyle={{ minHeight: 48 }} onPress={() => void enviar()} loading={enviando} disabled={enviando}>
           {cadastro ? "Criar conta" : "Entrar"}
         </Button>
         <Button onPress={mudarModo} disabled={enviando}>
-          {cadastro ? "Já tenho conta" : "Criar conta"}
+          {cadastro ? "Já tenho conta" : "Não possui conta? Cadastre-se"}
         </Button>
       </View>
-    </Page>
+        <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant, textAlign: "center" }}>TrainiSee © 2026</Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  form: { alignSelf: "center", width: "100%", maxWidth: 420, gap: 12 },
+  container: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 22 },
+  brand: { alignItems: "center", gap: 10 },
+  form: { alignSelf: "center", width: "100%", maxWidth: 420, gap: 14, padding: 4 },
 });

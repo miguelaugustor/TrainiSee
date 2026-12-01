@@ -116,7 +116,7 @@ export function FrequenciaEscolar({ sessao, expirar, botaoSair, aulaId, aoVoltar
         {lista.isPending ? <ActivityIndicator accessibilityLabel="Carregando turma" /> : null}
         {lista.isSuccess && !registros.length ? <Text>Nenhum aluno com matrícula ativa encontrado.</Text> : null}
         {registros.map((registro) => (
-          <Card key={registro.id} mode="outlined">
+          <Card key={registro.id} mode="outlined" style={{ borderRadius: 12 }}>
             <Card.Content>
               <Text variant="titleMedium">{registro.nome || "Aluno sem nome"}</Text>
               {registro.matricula ? <Text>{registro.matricula}</Text> : null}

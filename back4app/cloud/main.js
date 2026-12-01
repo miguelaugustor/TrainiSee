@@ -404,3 +404,84 @@ Parse.Cloud.define("alterarFrequenciaEscolar", async (request) => {
   await registro.save({ aula, aluno, presente, observacao: observacao.trim() }, master);
   return { ok: true };
 });
+
+Parse.Cloud.define("criarContaEscolar", async (request) => {
+  const acesso = await perfilDaConta(request);
+
+  if (acesso.perfil !== "administrador") negar();
+
+  const { tipo, registroId, email } = request.params;
+
+  const classe =
+    tipo === "aluno" ? "Aluno" :
+    tipo === "professor" ? "Professor" : null;
+
+  if (!classe) {
+    reject("Selecione um aluno ou professor.");
+  }
+
+  const login =
+    typeof email === "string" ? email.trim().toLowerCase() : "";
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login) || login.length > 160) {
+    reject("Informe um e-mail válido.");
+  }
+
+  const registro = await new Parse.Query(classe)
+    .get(idValido(registroId), master);
+
+  if (registro.get("arquivado")) {
+    reject("O cadastro está arquivado.");
+  }
+
+  if (registro.get("conta")) {
+    reject("Este cadastro já possui uma conta vinculada.");
+  }
+
+  const porUsername = new Parse.Query(Parse.User)
+    .equalTo("username", login);
+
+  const porEmail = new Parse.Query(Parse.User)
+    .equalTo("email", login);
+
+  const existente = await Parse.Query
+    .or(porUsername, porEmail)
+    .first(master);
+
+  if (existente) {
+    reject("Já existe uma conta com esse e-mail.");
+  }
+
+  const crypto = require("crypto");
+  const senhaTemporaria = crypto.randomBytes(32).toString("hex");
+
+  const usuario = new Parse.User();
+
+  usuario.set("username", login);
+  usuario.set("email", login);
+  usuario.set("password", senhaTemporaria);
+
+  await usuario.save(null, master);
+
+  try {
+    await registro.save({ conta: usuario }, master);
+  } catch (erro) {
+    await usuario.destroy(master);
+    throw erro;
+  }
+
+  let conviteEnviado = false;
+
+  try {
+    await Parse.User.requestPasswordReset(login);
+    conviteEnviado = true;
+  } catch (erro) {
+    console.error("Não foi possível solicitar o convite.");
+  }
+
+  return {
+    ok: true,
+    email: login,
+    conviteEnviado,
+  };
+});

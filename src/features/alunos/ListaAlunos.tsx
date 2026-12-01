@@ -2,10 +2,11 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import {
-  ActivityIndicator, Button, Card, Dialog, HelperText, Portal, Searchbar, Snackbar, Text, TextInput, useTheme,
+  ActivityIndicator, Button, Card, Dialog, HelperText, Portal, Searchbar, Snackbar, Switch, Text, TextInput, useTheme,
 } from "react-native-paper";
 import { Page } from "../../components/Page";
 import { VinculoConta } from "../escola/VinculoConta";
+import { executarFuncaoEscolar } from "../escola/api";
 import {
   acessoNegado, arquivarAluno, listarAlunos, sair, salvarAluno, sessaoExpirada,
   type Aluno, type DadosAluno, type SessaoAlunos,
@@ -18,7 +19,7 @@ type Props = {
   aoAbrirMatriculas: (alunoId: string) => void;
   atalhos?: ReactNode;
 };
-type Edicao = DadosAluno & { id?: string };
+type Edicao = DadosAluno & { id?: string; criarAcesso?: boolean; email?: string };
 type Acao = { tipo: "salvar"; edicao: Edicao } | { tipo: "arquivar"; aluno: Aluno };
 
 export function ListaAlunos({ sessao, aoSair, aoExpirar, aoAbrirMatriculas, atalhos }: Props) {
@@ -48,18 +49,48 @@ export function ListaAlunos({ sessao, aoSair, aoExpirar, aoAbrirMatriculas, atal
     getNextPageParam: (pagina) => pagina.proxima,
   });
   const alteracao = useMutation({
-    mutationFn: (acao: Acao) => acao.tipo === "salvar"
-      ? salvarAluno(sessao, acao.edicao, acao.edicao.id)
-      : arquivarAluno(sessao, acao.aluno.objectId),
-    async onSuccess(_resposta, acao) {
-      const id = acao.tipo === "arquivar" ? acao.aluno.objectId : acao.edicao.id;
+    mutationFn: async (acao: Acao) => {
+      if (acao.tipo === "arquivar") {
+        await arquivarAluno(sessao, acao.aluno.objectId);
+        return { id: acao.aluno.objectId, mensagem: "Aluno arquivado.", sessaoVencida: false };
+      }
+      const { edicao } = acao;
+      const email = edicao.email?.trim().toLowerCase() ?? "";
+      if (!edicao.id && edicao.criarAcesso && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160)) {
+        throw new Error("Informe um e-mail válido.");
+      }
+      const resposta = await salvarAluno(sessao, edicao, edicao.id) as { objectId?: string };
+      const id = edicao.id ?? resposta.objectId;
+      let mensagem = edicao.id ? "Aluno atualizado." : "Aluno cadastrado.";
+      let sessaoVencida = false;
+      if (!edicao.id && edicao.criarAcesso) {
+        if (!id) {
+          mensagem = "Aluno cadastrado. Crie o acesso em Gerenciar acesso.";
+        } else {
+          try {
+            const resultado = await executarFuncaoEscolar<{ ok: boolean; email: string; conviteEnviado: boolean }>(
+              sessao, "criarContaEscolar", { tipo: "aluno", registroId: id, email },
+            );
+            mensagem = resultado.conviteEnviado
+              ? "Aluno cadastrado, acesso criado e envio do convite solicitado."
+              : "Aluno cadastrado e acesso criado, mas o convite não foi solicitado.";
+          } catch (erro) {
+            sessaoVencida = sessaoExpirada(erro);
+            mensagem = "Aluno cadastrado, mas não foi possível confirmar a criação do acesso. Verifique em Gerenciar acesso.";
+          }
+        }
+      }
+      return { id, mensagem, sessaoVencida };
+    },
+    async onSuccess(resposta) {
       await Promise.all([
         cache.invalidateQueries({ queryKey: chave }),
-        id ? cache.invalidateQueries({ queryKey: ["aluno-matriculas", sessao.usuarioId, id] }) : undefined,
+        resposta.id ? cache.invalidateQueries({ queryKey: ["aluno-matriculas", sessao.usuarioId, resposta.id] }) : undefined,
       ]);
       setEdicao(null);
       setExclusao(null);
-      setAviso(acao.tipo === "arquivar" ? "Aluno arquivado." : acao.edicao.id ? "Aluno atualizado." : "Aluno cadastrado.");
+      setAviso(resposta.mensagem);
+      if (resposta.sessaoVencida) await aoExpirar();
     },
     onSettled() {
       bloqueioAlteracao.current = false;
@@ -163,6 +194,38 @@ export function ListaAlunos({ sessao, aoSair, aoExpirar, aoAbrirMatriculas, atal
             disabled={alteracao.isPending}
             onChangeText={(matricula) => setEdicao({ ...edicao, matricula })}
           />
+          {!edicao.id ? (
+            <>
+              <View style={styles.cabecalho}>
+                <View style={{ flex: 1 }}>
+                  <Text variant="titleMedium">Criar conta de acesso</Text>
+                  <Text variant="bodySmall">Permitir que o aluno acesse o TrainiSee.</Text>
+                </View>
+                <Switch
+                  accessibilityLabel="Criar conta de acesso"
+                  value={Boolean(edicao.criarAcesso)}
+                  disabled={alteracao.isPending}
+                  onValueChange={(criarAcesso) => setEdicao({ ...edicao, criarAcesso })}
+                />
+              </View>
+              {edicao.criarAcesso ? (
+                <>
+                  <TextInput
+                    label="E-mail de acesso"
+                    mode="outlined"
+                    value={edicao.email ?? ""}
+                    maxLength={160}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="email-address"
+                    disabled={alteracao.isPending}
+                    onChangeText={(email) => setEdicao({ ...edicao, email })}
+                  />
+                  <Text variant="bodySmall">O sistema solicitará o envio de um convite por e-mail para o aluno definir sua senha.</Text>
+                </>
+              ) : null}
+            </>
+          ) : null}
           {alteracao.error ? (
             <HelperText type="error" accessibilityLiveRegion="polite">{alteracao.error.message}</HelperText>
           ) : null}
@@ -172,7 +235,7 @@ export function ListaAlunos({ sessao, aoSair, aoExpirar, aoAbrirMatriculas, atal
             loading={alteracao.isPending}
             onPress={() => executar({ tipo: "salvar", edicao })}
           >
-            Salvar
+            {edicao.id ? "Salvar alterações" : edicao.criarAcesso ? "Cadastrar e convidar" : "Cadastrar aluno"}
           </Button>
           <Button disabled={alteracao.isPending} onPress={() => setEdicao(null)}>Cancelar</Button>
         </View>
@@ -228,13 +291,13 @@ export function ListaAlunos({ sessao, aoSair, aoExpirar, aoAbrirMatriculas, atal
             </Text>
           )}
         renderItem={({ item }) => (
-          <Card mode="outlined">
+          <Card mode="outlined" style={{ borderRadius: 12 }}>
             <Card.Content>
               <Text variant="titleMedium">{item.nome || "Aluno sem nome"}</Text>
               <Text variant="bodyMedium">Matrícula {item.matricula || "indisponível"}</Text>
             </Card.Content>
             <Card.Actions style={styles.acoes}>
-              <Button disabled={saindo} onPress={() => setVinculo(item)}>Vincular conta</Button>
+              <Button disabled={saindo} onPress={() => setVinculo(item)}>Gerenciar acesso</Button>
               <Button disabled={saindo} onPress={() => aoAbrirMatriculas(item.objectId)}>Matrículas</Button>
               <Button
                 textColor={colors.error}

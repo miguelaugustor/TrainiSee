@@ -15,8 +15,8 @@ export default function PerfilEquipe() {
       <Stack.Screen options={{
         title: "Equipe",
         headerShown: true,
-        headerStyle: { backgroundColor: colors.primary },
-        headerTintColor: colors.onPrimary,
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.onSurface,
       }} />
       <Page>
         {integrante ? (
@@ -52,5 +52,5 @@ export default function PerfilEquipe() {
 }
 
 const styles = StyleSheet.create({
-  profile: { padding: 24, borderRadius: 24, gap: 10 },
+  profile: { padding: 18, borderRadius: 12, gap: 10 },
 });

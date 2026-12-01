@@ -18,12 +18,13 @@ const categorias: { tipo: TipoConsulta; titulo: string }[] = [
 
 type Props = SessaoComPerfil & {
   somente?: TipoConsulta;
+  inicial?: TipoConsulta;
   antes?: ReactNode;
   acoes?: (registro: RegistroEscolar, tipo: TipoConsulta) => ReactNode;
 };
 
-export function ConsultaEscolar({ sessao, perfil, expirar, botaoSair, somente, antes, acoes }: Props) {
-  const [tipoEscolhido, setTipoEscolhido] = useState<TipoConsulta>("eletivas");
+export function ConsultaEscolar({ sessao, perfil, expirar, botaoSair, somente, inicial, antes, acoes }: Props) {
+  const [tipoEscolhido, setTipoEscolhido] = useState<TipoConsulta>(inicial ?? (perfil.perfil === "professor" ? "matriculas" : perfil.perfil === "aluno" ? "aulas" : "eletivas"));
   const [texto, setTexto] = useState("");
   const [busca, setBusca] = useState("");
   const tipo = somente ?? tipoEscolhido;
@@ -56,7 +57,7 @@ export function ConsultaEscolar({ sessao, perfil, expirar, botaoSair, somente, a
       <View style={styles.grupo}>
         <Text variant="titleLarge" accessibilityRole="header">{perfil.nome || nomesDosPerfis[perfil.perfil]}</Text>
         {perfil.nome ? <Text>{nomesDosPerfis[perfil.perfil]}</Text> : null}
-        {botaoSair}
+        <View style={{ alignSelf: "flex-start" }}>{botaoSair}</View>
         {antes}
         {!somente ? (
           <View style={styles.opcoes}>
@@ -77,10 +78,10 @@ export function ConsultaEscolar({ sessao, perfil, expirar, botaoSair, somente, a
           maxLength={100}
         />
         {lista.isPending ? <ActivityIndicator accessibilityLabel="Carregando registros" /> : null}
-        {lista.isSuccess && !registros.length ? <Text>Nenhum registro encontrado.</Text> : null}
+        {lista.isSuccess && !registros.length ? <Text>Nenhum registro encontrado{busca ? " para esta busca" : ""}.</Text> : null}
         {registros.map((item) => {
           const botoes = acoes?.(item, tipo);
-          return <Card key={item.id} mode="outlined">
+          return <Card key={item.id} mode="outlined" style={{ borderRadius: 12 }}>
             <Card.Content>
               <Text variant="titleMedium">{item.titulo || "Registro sem título"}</Text>
               {item.detalhes ? <Text>{item.detalhes}</Text> : null}

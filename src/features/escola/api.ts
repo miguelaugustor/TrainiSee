@@ -17,7 +17,7 @@ export const nomesDosPerfis: Record<PerfilEscolar["perfil"], string> = {
 };
 
 type Funcao = "perfilEscolar" | "consultarDadosEscolares" | "vincularContaEscolar" |
-  "frequenciaDaAula" | "alterarFrequenciaEscolar";
+  "frequenciaDaAula" | "alterarFrequenciaEscolar" | "criarContaEscolar";
 
 export async function executarFuncaoEscolar<T>(
   sessao: SessaoAlunos,

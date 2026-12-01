@@ -70,6 +70,16 @@ export function SessaoEscolarProvider({ children }: { children: ReactNode }) {
   );
 }
 
+export function usePerfilAtual() {
+  const estado = useSessaoStore((s) => s.estado);
+  const sessao = estado.tipo === "autenticado" ? estado.sessao : undefined;
+  const consulta = useQuery({
+    queryKey: ["perfil-escolar", sessao?.usuarioId],
+    queryFn: sessao ? ({ signal }) => consultarPerfil(sessao, signal) : skipToken,
+  });
+  return sessao && consulta.isSuccess ? consulta.data : undefined;
+}
+
 export type SessaoComPerfil = {
   sessao: SessaoAlunos;
   perfil: PerfilEscolar;
@@ -148,7 +158,7 @@ export function AcessoEscolar({ titulo, children }: { titulo: string; children: 
     return (
       <Page>
         <Text variant="titleLarge" accessibilityRole="header">Aguardando vínculo</Text>
-        <Text>Peça à escola para vincular seu e-mail de acesso ao cadastro de aluno ou professor.</Text>
+        <Text>Informe o e-mail utilizado no cadastro à administração escolar. Após o vínculo, toque em Verificar acesso.</Text>
         <Button mode="contained" disabled={consulta.isFetching || saindo} onPress={() => void consulta.refetch()}>
           Verificar acesso
         </Button>

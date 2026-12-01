@@ -29,7 +29,7 @@ export function salvarProfessor(sessao: SessaoAlunos, dados: DadosProfessor, id?
   if (email && (email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
     throw new ErroAlunos("Informe um e-mail válido com até 160 caracteres.");
   }
-  return solicitar({
+  return solicitar<{ objectId?: string; createdAt?: string; updatedAt?: string }>({
     url: id ? classe + "/" + encodeURIComponent(id) : classe,
     method: id ? "PUT" : "POST",
     data: { nome, email },
